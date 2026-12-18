@@ -257,7 +257,7 @@ export const CONFIG = {
     bgm: 0.3,
     sfx: 0.8,
     voice: 1.0,
-    siren: 0.16,
+    siren: 0.08,
     engine: 0.3,
     rain: 0.25,
     duckLevel: 0.28,   // 無線中のBGM音量倍率
