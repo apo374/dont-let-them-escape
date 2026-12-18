@@ -116,7 +116,7 @@ body.in-game #cockpit { display: block; }
 .banner.info { font-size: 30px; color: #fff; text-shadow: 0 0 18px rgba(80,140,255,0.9), 0 2px 4px #000; }
 .banner.alert { font-size: 30px; color: var(--red); text-shadow: 0 0 14px rgba(255,0,0,0.6), 0 2px 4px #000; }
 @keyframes banner { 0% { opacity: 0; transform: scale(1.6); } 15% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05) translateY(-12px); } }
-.subtitle { position: absolute; left: 6%; right: 6%; bottom: calc(24% + var(--sab)); background: rgba(5,10,24,0.86); border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 8px; padding: 10px 12px; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; }
+.subtitle { position: absolute; left: 6%; right: 6%; top: calc(var(--sat) + 142px); background: rgba(5,10,24,0.86); border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; text-align: center; }
 
 /* ============ 共通UI ============ */
 .screen { position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column; background: radial-gradient(120% 70% at 50% 0%, #142246 0%, var(--navy) 60%, #03060e 100%); padding: calc(var(--sat) + 14px) 16px calc(var(--sab) + 14px); overflow: hidden; }
