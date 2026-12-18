@@ -155,11 +155,11 @@ class Game {
     this.audio.duckBgm(true);
     this.audio.radioStart();
     await wait(650);
-    for (const line of inc.radioLines) {
+    for (let i = 0; i < inc.radioLines.length; i++) {
       if (token !== this.radioToken) return;
-      this.ui.setRadioText(line);
+      this.ui.setRadioText(inc.radioLines[i]);
       this.wave.level = 1;
-      await this.audio.speak(line, { pitch: 0.92 });
+      await this.audio.speak(inc.radioSpeech?.[i] ?? inc.radioLines[i], { pitch: 0.92 });
       if (token !== this.radioToken) return;
       this.wave.level = 0.15;
       await wait(350);

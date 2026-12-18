@@ -59,10 +59,16 @@ function makeIncident(difficulty) {
   const code = `${['E', 'N', 'H'][['easy', 'normal', 'hard'].indexOf(difficulty)]}-${randInt(100, 999)}`;
   const urgent = difficulty === 'hard' ? '至急、至急！ ' : '';
 
-  const lines = [
-    `${urgent}こちら警察本部。通報あり！ ${area}付近で${crime.name}が発生しました。${crime.suspect}は車両で逃走中。付近の警察車両は至急出動願います！`,
-    `逃走車両は${color.name}の${body.name}。ナンバーは${plate}。現在、${road}を${dir}方向へ逃走中です。追跡を開始してください！`,
+  // 助詞の「は」は {WA} と書き、字幕では「は」、読み上げでは「わ」にする
+  // （音声合成が助詞の「は」を「ハ」と読むことがあるため。ナンバーのかな「は」は対象外）
+  const [p1, p2] = plate.split(' ');
+  const [n1, n2] = p2.split('-');
+  const tmpl = [
+    `${urgent}こちら警察本部。通報あり！ ${area}付近で${crime.name}が発生しました。${crime.suspect}{WA}車両で逃走中。付近の警察車両{WA}至急出動願います！`,
+    `逃走車両{WA}${color.name}の${body.name}。ナンバー{WA}{PLATE}。現在、${road}を${dir}方向へ逃走中です。追跡を開始してください！`,
   ];
+  const lines = tmpl.map((t) => t.replaceAll('{WA}', 'は').replace('{PLATE}', plate));
+  const speech = tmpl.map((t) => t.replaceAll('{WA}', 'わ').replace('{PLATE}', `、${p1}、${n1}の${n2}`));
 
   return {
     difficulty,
@@ -76,6 +82,7 @@ function makeIncident(difficulty) {
     body,
     carDesc: `${color.name}の${body.name}`,
     radioLines: lines,
+    radioSpeech: speech,
     shortRadio: `逃走車両は${color.name}の${body.name}。追跡を開始せよ！`,
   };
 }
