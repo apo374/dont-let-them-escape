@@ -95,6 +95,8 @@ export class Traffic {
     c.yieldSlowTimer = 0;
     c.nearMissed = false;
     c.lastHit = -99;
+    c.spreadTimer = 0;
+    c.spreadMul = 1;
     c.prevRel = this.player.s - s;
     c.brake = false;
     recolorVehicle(c.mesh, c.type === 'bus' ? pick(BUS_COLORS) : pick(TRAFFIC_COLORS));
@@ -168,6 +170,8 @@ export class Traffic {
   update(dt, time, sirenOn) {
     const p = this.player;
     const cfg = CONFIG.traffic;
+    this.wallTimer = (this.wallTimer || 0) - dt;
+    if (this.wallTimer <= 0) { this.wallTimer = 0.25; this.breakWalls(); }
     for (const c of this.activeCars) {
       if (!c.active) {
         c.retry -= dt;
@@ -183,6 +187,7 @@ export class Traffic {
         c.desiredV = c.baseV * rand(1 - vv, 1 + vv);
       }
       let want = c.desiredV;
+      if (c.spreadTimer > 0) { c.spreadTimer -= dt; want *= c.spreadMul; }
       if (c.yieldSlowTimer > 0) { c.yieldSlowTimer -= dt; want *= cfg.yieldSlowMul; }
 
       // パトカーへの反応
@@ -247,9 +252,42 @@ export class Traffic {
     if (nl < 0 || nl >= LANES) return false;
     const nx = laneCenter(nl);
     if (!this.laneClear(c, nx, c.s, 12, 16)) return false;
+    if (this.wouldWall(c, nl)) return false;
     c.changing = CONFIG.traffic.blinkLead;
     c.changeDir = dir;
     return true;
+  }
+
+  // 車線変更すると前方の車線がすべてふさがるか
+  wouldWall(c, newLane) {
+    const T = CONFIG.traffic;
+    const rel = c.s - this.player.s;
+    if (rel < -20 || rel > T.wallCheckAhead[1] + 40) return false;
+    const lanes = new Set([newLane]);
+    for (const o of this.activeCars) {
+      if (!o.active || o === c) continue;
+      if (Math.abs(o.s - c.s) < T.wallWindow + (o.L + c.L) / 2) lanes.add(o.lane);
+    }
+    return lanes.size >= T.wallLanes;
+  }
+
+  // 横並びの車群を検出し、速度差をつけてばらす
+  breakWalls() {
+    const T = CONFIG.traffic;
+    const p = this.player;
+    const near = this.activeCars.filter((c) => c.active && c.s - p.s > T.wallCheckAhead[0] && c.s - p.s < T.wallCheckAhead[1]);
+    for (const c of near) {
+      const group = near.filter((o) => Math.abs(o.s - c.s) < T.wallWindow + (o.L + c.L) / 2);
+      const lanes = new Set(group.map((o) => o.lane));
+      if (lanes.size < T.wallLanes) continue;
+      group.sort((a, b) => b.s - a.s);
+      // 先頭側は加速、後ろ側は減速して間を空ける。最も遅い車は左へ寄せる
+      group.forEach((o, i) => {
+        const k = group.length === 1 ? 0 : i / (group.length - 1);
+        o.spreadMul = 1 + T.wallSpread * (1 - 2 * k);
+        o.spreadTimer = 3.5;
+      });
+    }
   }
 
   react(c) {

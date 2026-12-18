@@ -477,9 +477,13 @@ export class World {
         this.put('plain', -(edge + 22), 0, s0 - 0.5, 42, 16, 2.5, 0, 0x8f8b82);
         this.put('plain', edge + 22, 0, s0 - 0.5, 42, 16, 2.5, 0, 0x8f8b82);
         this.put('plain', 0, 6.6, s0 - 0.5, edge * 2 + 4, 9.4, 2.5, 0, 0x8f8b82);
-        this.put('mountain', R(-30, 30), 0, s0 + 70, 170, 60, 170, R(0, 6), 0x3b5a31);
-        this.put('mountain', -110, 0, s0 + 40, 120, 46, 120, R(0, 6), 0x46663a);
-        this.put('mountain', 110, 0, s0 + 40, 120, 50, 120, R(0, 6), 0x46663a);
+        // 山肌：トンネルの天井より上と、壁の外側だけに置く（道路と交差させない）
+        this.put('plain', 0, 7.4, s0 + L / 2 + 0.8, 140, 26, L, 0, 0x3d5b33);
+        for (const side of [-1, 1]) {
+          this.put('plain', side * (edge + 1.2 + 35), 0, s0 + L / 2 + 0.8, 70, 30, L, 0, 0x3d5b33);
+          const r = R(70, 100);
+          this.put('mountain', side * (edge + 10 + r), 0, s0 + R(20, 60), r, R(50, 75), r, R(0, 6), 0x46663a);
+        }
       }
       return;
     }
@@ -561,7 +565,8 @@ export class World {
     }
     if (k % 3 === 0) {
       const side = rng() < 0.5 ? -1 : 1;
-      this.put('mountain', side * R(70, 160), 0, s0 + R(0, L), R(50, 110), R(40, 110), R(50, 110), rng() * 6, pick2(rng, [0x3b5a31, 0x456a3a, 0x355028]));
+      const r = R(50, 110);
+      this.put('mountain', side * (edge + 12 + r + R(0, 60)), 0, s0 + R(0, L), r, R(40, 110), r, rng() * 6, pick2(rng, [0x3b5a31, 0x456a3a, 0x355028]));
     }
   }
 

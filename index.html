@@ -25,6 +25,7 @@
   <div id="cockpit"></div>
   <div id="touch-layer"></div>
   <div id="joystick"><div class="joy-base"></div><div class="joy-knob"></div></div>
+  <button id="btn-brake" class="brake-btn" aria-label="急ブレーキ"><span>急</span>BRAKE</button>
 
   <!-- プレイ画面 HUD -->
   <div id="hud" class="hidden">
@@ -167,7 +168,7 @@
     <div class="modal">
       <h3>遊び方</h3>
       <div class="howto">
-        <div class="howto-item"><div class="howto-ico"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="24" cy="24" r="6"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6" stroke-width="3" stroke-linecap="round"/></svg></div><div><b>指1本で運転</b><br>画面に触れた位置から<br>上＝加速／下＝ブレーキ／左右＝移動</div></div>
+        <div class="howto-item"><div class="howto-ico"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="24" cy="24" r="6"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6" stroke-width="3" stroke-linecap="round"/></svg></div><div><b>指1本で運転</b><br>画面に触れた位置から<br>上＝加速／下＝ブレーキ／左右＝移動<br>右下の<b style="color:#ff6b7a;font-size:12.5px">急ブレーキ</b>で緊急停止</div></div>
         <div class="howto-item"><div class="howto-ico howto-nm">NEAR<br>MISS</div><div><b>すり抜けで加速</b><br>一般車両のすぐ横を<br>ぶつからずに追い越すとブースト！</div></div>
         <div class="howto-item"><div class="howto-ico"><svg viewBox="0 0 48 48"><path d="M10 12h28L24 36z" fill="#ff2433" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div><div><b>10m以内を3秒キープ</b><br>赤い▼が逃走車両。<br>近づいて離れず、確保ゲージを満たせ</div></div>
         <div class="howto-item"><div class="howto-ico"><svg viewBox="0 0 48 48"><path d="M24 6l20 36H4z" fill="none" stroke="#ff4d4d" stroke-width="3" stroke-linejoin="round"/><path d="M24 18v12" stroke="#ff4d4d" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="36" r="2.2" fill="#ff4d4d"/></svg></div><div><b>衝突と距離に注意</b><br>耐久値ゼロで故障。<br>500m離されると見失う</div></div>

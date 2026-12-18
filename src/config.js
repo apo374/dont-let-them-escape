@@ -83,6 +83,7 @@ export const CONFIG = {
     airDragCoef: 0.00012,    // 速度の2乗に比例する抵抗
     minControlSpeedKmh: 20,  // これ以下では左右移動が鈍くなる
     wallSlowPerSec: 0.25,    // 道路端に擦れたときの減速率
+    emergencyBrakeMul: 1.7,  // 急ブレーキボタンの強さ（通常ブレーキ×この倍率）
   },
 
   // ---------------------------------------------------------
@@ -210,6 +211,11 @@ export const CONFIG = {
     blinkLead: 1.2,           // 車線変更前のウインカー時間
     yieldDetectDistance: 65,  // パトカー接近を検知する距離
     yieldSlowMul: 0.72,       // 減速して譲るときの速度倍率
+    // 全車線ふさがり（壁）防止：プレイヤー前方でこの車線数以上が横並びになったら車間をばらす
+    wallLanes: 3,
+    wallCheckAhead: [15, 170],
+    wallWindow: 9,            // 横並びとみなす前後距離 (m)
+    wallSpread: 0.22,         // ばらすときの速度変化（±割合）
     // 車種ごとの寸法・出現率・速度倍率
     types: {
       kei:     { label: '軽自動車', weight: 16, length: 3.4, width: 1.48, speedMul: 0.95 },

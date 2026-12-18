@@ -41,12 +41,14 @@ export class Player {
     const steer = input.steer;
     const thr = input.throttle;
     let a = 0;
-    if (thr > 0) {
+    if (thr > 0 && !input.emergency) {
       if (this.v < top) {
         const f = Math.max(0.12, 1 - Math.pow(this.v / top, 2.2));
         const rec = this.v < top * 0.6 ? sp.recoveryMul : 1;
         a = sp.accel * thr * f * rec;
       }
+    } else if (input.emergency) {
+      a = -sp.brake * CONFIG.player.emergencyBrakeMul;
     } else if (thr < 0) {
       a = -sp.brake * -thr;
     } else {

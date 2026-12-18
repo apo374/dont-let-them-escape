@@ -36,7 +36,7 @@ class Game {
     this.traffic = new Traffic(this.scene);
     this.target = new Target(this.scene);
     this.player = new Player(this.camera);
-    this.input = new Input($('touch-layer'), $('joystick'));
+    this.input = new Input($('touch-layer'), $('joystick'), $('btn-brake'));
     this.fx = new Fx($('fx-canvas'));
     $('cracks').innerHTML = crackSVG();
     this.cockpit = new Cockpit($('cockpit'), $('cracks'));

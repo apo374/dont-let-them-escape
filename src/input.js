@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { clamp } from './utils.js';
 
 export class Input {
-  constructor(surface, joyEl) {
+  constructor(surface, joyEl, brakeEl) {
     this.surface = surface;
     this.joy = joyEl;
     this.base = joyEl.querySelector('.joy-base');
@@ -15,6 +15,27 @@ export class Input {
     this.origin = { x: 0, y: 0 };
     this.keys = new Set();
     this.touching = false;
+    this.emergency = false;   // 急ブレーキ
+    this.brakePointers = new Set();
+    this.brakeEl = brakeEl;
+    if (brakeEl) {
+      const down = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (!this.enabled) return;
+        this.brakePointers.add(e.pointerId);
+        try { brakeEl.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+        brakeEl.classList.add('on');
+      };
+      const up = (e) => {
+        this.brakePointers.delete(e.pointerId);
+        if (!this.brakePointers.size) brakeEl.classList.remove('on');
+      };
+      brakeEl.addEventListener('pointerdown', down, { passive: false });
+      brakeEl.addEventListener('pointerup', up);
+      brakeEl.addEventListener('pointercancel', up);
+      brakeEl.addEventListener('lostpointercapture', up);
+      brakeEl.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
 
     this._down = (e) => this.onDown(e);
     this._move = (e) => this.onMove(e);
@@ -32,7 +53,7 @@ export class Input {
 
   setEnabled(v) {
     this.enabled = v;
-    if (!v) { this.release(); this.keys.clear(); }
+    if (!v) { this.release(); this.keys.clear(); this.brakePointers.clear(); if (this.brakeEl) this.brakeEl.classList.remove('on'); }
   }
 
   radius() {
@@ -41,6 +62,7 @@ export class Input {
 
   onDown(e) {
     if (!this.enabled || this.pointerId !== null) return;
+    if (this.brakeEl && this.brakeEl.contains(e.target)) return;
     e.preventDefault();
     this.pointerId = e.pointerId;
     this.origin.x = e.clientX;
@@ -95,7 +117,7 @@ export class Input {
   onKey(e, down) {
     const map = {
       KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
-      KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
+      KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'brake',
     };
     const k = map[e.code];
     if (!k) return;
@@ -109,13 +131,14 @@ export class Input {
     if (this.keys.has('right')) ks += 1;
     if (this.keys.has('up')) kt += 1;
     if (this.keys.has('down')) kt -= 1;
-    if (!this.enabled) { this.steer = 0; this.throttle = 0; return; }
+    if (!this.enabled) { this.steer = 0; this.throttle = 0; this.emergency = false; return; }
+    this.emergency = this.brakePointers.size > 0 || this.keys.has('brake');
     // キーボードは滑らかに立ち上げる
     this.kbSteer = this.kbSteer ?? 0;
     this.kbSteer += (ks - this.kbSteer) * Math.min(1, dt * 9);
     const s = (this.touchSteer || 0) + this.kbSteer;
     const t = (this.touchThrottle || 0) + kt;
     this.steer = clamp(s, -1, 1);
-    this.throttle = clamp(t, -1, 1);
+    this.throttle = this.emergency ? -1 : clamp(t, -1, 1);
   }
 }
