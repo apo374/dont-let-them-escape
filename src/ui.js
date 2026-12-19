@@ -1,6 +1,7 @@
 // 画面表示・画面遷移
 import { CONFIG } from './config.js';
 import { formatTime } from './utils.js';
+import { getRanking, formatSec, RANKING_SIZE } from './ranking.js';
 
 const $ = (id) => document.getElementById(id);
 export { $ };
@@ -180,9 +181,37 @@ export class UI {
       ['衝突回数', `${r.collisions} 回`],
     ];
     if (r.win) rows.push(['残り耐久値', `${r.hp} / ${r.maxHp}`]);
+    const rk = $('result-rank');
+    if (r.win && r.rank > 0) {
+      rk.className = 'result-rank';
+      rk.textContent = r.rank === 1 ? `NEW RECORD！ ${d.label} 第1位` : `ランクイン！ ${d.label} 第${r.rank}位`;
+    } else if (r.win) {
+      rk.className = 'result-rank plain';
+      rk.textContent = `${d.label}ランキング（上位${RANKING_SIZE}件）には届かなかった`;
+    } else {
+      rk.className = 'result-rank hidden';
+    }
     $('result-stats').innerHTML = rows.map(([k, v, jp]) => `<dt>${k}</dt><dd class="${jp ? 'jp' : ''}">${v}</dd>`).join('');
     this.show('screen-result');
   }
+}
+
+// ランキング表示
+export function renderRanking(diff, portraits = {}, highlightId = null) {
+  for (const t of document.querySelectorAll('.rank-tab')) {
+    t.classList.toggle('sel', t.dataset.diff === diff);
+    t.style.setProperty('--c', CONFIG.difficulty[t.dataset.diff].color);
+  }
+  const list = getRanking(diff);
+  const el = $('rank-list');
+  if (!list.length) {
+    el.innerHTML = '<li class="rank-empty">まだ記録がない。犯人を確保すると記録される。</li>';
+    return;
+  }
+  el.innerHTML = list.map((r, i) => {
+    const img = portraits[r.vehicleId] ? `<img src="${portraits[r.vehicleId]}" alt="">` : '';
+    return `<li class="rank-row${r.id === highlightId ? ' me' : ''}"><span class="rank-no">${i + 1}</span><span class="rank-veh">${img}<span>${r.vehicleName}</span></span><span class="rank-time">${formatSec(r.time)}</span></li>`;
+  }).join('');
 }
 
 // 無線の波形アニメーション

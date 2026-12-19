@@ -11,7 +11,8 @@ import { Player } from './player.js';
 import { Input } from './input.js';
 import { processCollisions } from './collision.js';
 import { AudioSystem } from './audio.js';
-import { UI, RadioWave, $ } from './ui.js';
+import { UI, RadioWave, $, renderRanking } from './ui.js';
+import { addRecord } from './ranking.js';
 import { Cockpit, crackSVG } from './cockpit.js';
 import { Fx } from './fx.js';
 
@@ -92,6 +93,11 @@ class Game {
     on('btn-start', () => { this.audio.click(); this.audio.startBgm(0); this.goIncident(); });
     on('btn-howto', () => { this.audio.click(); this.ui.openModal('modal-howto'); });
     on('btn-sound', () => { this.audio.click(); this.openSound(); });
+    on('btn-ranking', () => { this.audio.click(); this.openRanking(this.incident?.difficulty || 'easy'); });
+    on('btn-result-ranking', () => { this.audio.click(); this.openRanking(this.incident.difficulty, this.lastRecordId); });
+    for (const t of document.querySelectorAll('.rank-tab')) {
+      t.addEventListener('click', () => { this.audio.click(); renderRanking(t.dataset.diff, this.portraits, this.lastRecordId); });
+    }
     on('btn-pause-sound', () => this.openSound());
     on('btn-incident-back', () => this.goTitle());
     on('btn-incident-reroll', () => { this.audio.radioStart(); setTimeout(() => this.audio.radioEnd(), 300); this.goIncident(); });
@@ -116,6 +122,11 @@ class Game {
         if (el.dataset.sound === 'bgm' && el.checked && !this.audio.bgmPlaying) this.audio.startBgm(this.inGame() ? 1 : 0);
       });
     }
+  }
+
+  openRanking(diff, highlightId = null) {
+    renderRanking(diff, this.portraits, highlightId);
+    this.ui.openModal('modal-ranking');
   }
 
   openSound() {
@@ -415,6 +426,12 @@ class Game {
       time: this.time, maxSpeed: p.maxSpeed / KMH, nearMisses: p.nearMisses,
       collisions: p.collisions, hp: p.hp, maxHp: p.maxHp,
     };
+    this.lastRecordId = null;
+    if (win) {
+      const rec = addRecord(this.incident.difficulty, { time: this.time, vehicleId: this.spec.id, vehicleName: this.spec.name });
+      result.rank = rec.rank;
+      if (rec.rank > 0) this.lastRecordId = rec.id;
+    }
     this.endSession();
     this.state = 'result';
     this.audio.stopBgm();
